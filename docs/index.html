@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaskVault — Offline PII Anonymizer &amp; Reversible Prompt Redactor for ChatGPT &amp; Claude</title>
+  <meta name="description" content="100% browser-local tool to anonymize emails, phone numbers, SSN/DNI/National IDs, credit cards, and API keys before pasting into ChatGPT or Claude — and restore the AI reply in 1 click." />
+  <link rel="canonical" href="https://nanemones.github.io/maskvault/" />
+  <link rel="alternate" hreflang="en" href="https://nanemones.github.io/maskvault/" />
+  <link rel="alternate" hreflang="ja" href="https://nanemones.github.io/maskvault/ja.html" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://nanemones.github.io/maskvault/zh-tw.html" />
+  <link rel="alternate" hreflang="es" href="https://nanemones.github.io/maskvault/es.html" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="./">Mask<span>Vault</span></a>
+      <div class="langs">
+        <a class="active" href="./">EN</a>
+        <a href="./ja.html">日本語</a>
+        <a href="./zh-tw.html">繁體中文</a>
+        <a href="./es.html">Español</a>
+        <span id="proBadge" class="pill" style="margin:0;color:#fff;">FREE MODE</span>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill">100% Offline in Browser · Zero Uploads · Reversible Vault</div>
+      <h1>Anonymize Sensitive Data Before ChatGPT &amp; Restore AI Replies in 1 Click</h1>
+      <p class="sub">Automatically masks emails, phones, SSN/DNI/Taiwan IDs, credit cards, IBANs, API keys, and custom client names locally — then swaps the real values back into Claude or ChatGPT's response.</p>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="mask">1. Anonymize Prompt</button>
+        <button class="tab-btn" data-tab="restore">2. Restore AI Reply</button>
+        <button class="tab-btn" data-tab="csv">3. Batch CSV (Pro)</button>
+      </div>
+
+      <div id="pane-mask" class="tab-pane">
+        <div style="margin-bottom:14px;">
+          <label for="customTerms">Custom names / companies to mask (comma-separated):</label>
+          <input type="text" id="customTerms" placeholder="e.g. Acme Corp, Sarah Jenkins, Project Apollo" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="inputText">Original text (stays 100% in your browser):</label>
+            <textarea id="inputText" placeholder="Paste email, contract, log, or customer note here..."></textarea>
+          </div>
+          <div>
+            <label for="maskedOutput">Safe anonymized output (paste into ChatGPT/Claude):</label>
+            <textarea id="maskedOutput" readonly placeholder="Masked text appears here..."></textarea>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="btnMask" class="btn btn-primary">Anonymize Locally</button>
+          <button id="btnCopyMasked" class="btn btn-emerald">Copy Safe Text</button>
+          <button id="btnSample" class="btn btn-outline" data-sample="Client: Acme Corp (contact: sarah.jenkins@acme.io, +1-415-555-0192, SSN 123-45-6789). Card 4532-1122-3344-5566, API key sk-proj-abc12345678901234567890.">Load Sample</button>
+          <button id="btnClearVault" class="btn btn-outline">Clear Vault</button>
+        </div>
+        <div id="maskStatus" class="status"></div>
+      </div>
+
+      <div id="pane-restore" class="tab-pane hidden">
+        <div class="grid-2">
+          <div>
+            <label for="aiReplyInput">Paste ChatGPT / Claude reply containing placeholders:</label>
+            <textarea id="aiReplyInput" placeholder="e.g. Dear [CUSTOM_1], we sent the invoice to [EMAIL_1]..."></textarea>
+          </div>
+          <div>
+            <label for="restoredOutput">Restored output with real values:</label>
+            <textarea id="restoredOutput" readonly placeholder="Restored text appears here..."></textarea>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="btnRestore" class="btn btn-primary">Restore Real Values</button>
+          <button id="btnCopyRestored" class="btn btn-emerald">Copy Restored Result</button>
+        </div>
+        <div id="restoreStatus" class="status"></div>
+      </div>
+
+      <div id="pane-csv" class="tab-pane hidden">
+        <label for="csvFile">Choose a local .CSV file (headers preserved, PII masked consistently across rows):</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv" style="margin-bottom:14px;color:#cbd5e1;" />
+        <div class="controls">
+          <button id="btnMaskCsv" class="btn btn-pro">Anonymize &amp; Download CSV (Pro)</button>
+        </div>
+        <div id="csvStatus" class="status"></div>
+      </div>
+
+      <details style="margin-top:18px;">
+        <summary style="cursor:pointer;color:#cbd5e1;font-weight:700;font-size:13px;">Local In-Memory Mapping Vault (Click to inspect)</summary>
+        <table class="vault-table">
+          <thead><tr><th>Placeholder</th><th>Original Value (Local Only)</th></tr></thead>
+          <tbody id="vaultBody"></tbody>
+        </table>
+      </details>
+
+      <div class="pro-box">
+        <strong>Unlock MaskVault Pro + ContextPack Pro ($9.99 One-Time Universal Key)</strong>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0 12px;">Removes the 5,000-character free cap, unlocks unlimited custom terms &amp; Batch CSV Anonymizer, and works across both MaskVault and ContextPack CLI/MCP.</p>
+        <div class="controls" style="margin-top:0;">
+          <input type="text" id="licenseInput" placeholder="Enter Gumroad License Key..." style="max-width:320px;" />
+          <button id="btnActivatePro" class="btn btn-primary">Activate Key</button>
+          <a class="btn btn-pro" href="https://nicolastic1642.gumroad.com/l/contextpack-pro" target="_blank" rel="noopener">Get Pro ($9.99 Once)</a>
+        </div>
+        <div id="licenseStatus" class="status"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Zero backend · MIT Open Source on <a href="https://github.com/nanemones/maskvault">GitHub</a> · Also available as CLI &amp; MCP Server (`npx github:nanemones/maskvault`)</p>
+      <p style="margin-top:6px;">Local Privacy Suite: <a href="https://nanemones.github.io/pdfvault/">PDFVault</a> · <a href="https://nanemones.github.io/tablesnap/">TableSnap</a> · <a href="https://nanemones.github.io/chatvault/">ChatVault</a> · <a href="https://nanemones.github.io/clipvault/">ClipVault</a> · <a href="https://nanemones.github.io/contextpack/">ContextPack</a></p>
+    </footer>
+  </div>
+  <script src="./mask-engine.js"></script>
+  <script src="./license.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
